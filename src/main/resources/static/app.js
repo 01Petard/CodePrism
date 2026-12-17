@@ -1,6 +1,6 @@
 /*
 [INPUT]: 本地项目与评审 API、dashboard.js 和 report.js
-[OUTPUT]: 项目总览与删除、文件树导航与双行号差异预览、确认发送、任务状态与用量
+[OUTPUT]: 项目总览与删除、侧栏折叠、文件树导航与双行号差异预览、确认发送、任务状态与用量
 [POS]: 工作台交互
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 */
@@ -34,6 +34,16 @@ $('register').onsubmit = async event => {
 }
 
 const project = $('project')
+function stylePicker(select) {
+    if (!('HTMLSelectedContentElement' in window)) {
+        return
+    }
+    const trigger = document.createElement('button')
+    trigger.type = 'button'
+    trigger.append(document.createElement('selectedcontent'))
+    select.prepend(trigger)
+}
+stylePicker(project)
 const selected = new URLSearchParams(location.search).get('project')
 if ([...project.options].some(o => o.value === selected)) {
     project.value = selected
@@ -90,6 +100,7 @@ function line(tag, text, style = '') {
 function render(patch) {
     $('diff').replaceChildren()
     $('files').replaceChildren(new Option('跳转文件', ''))
+    stylePicker($('files'))
     if (!patch) {
         $('diff').append(line('p', '没有可展示的差异'))
         return
@@ -170,6 +181,7 @@ async function compare(target, commits, base = '') {
     const token = reset()
     $('compare').hidden = target === 'worktree'
     $('base').replaceChildren(new Option('父提交', ''))
+    stylePicker($('base'))
     for (const c of commits) {
         if (c.sha !== target) {
             $('base').add(new Option(c.sha.slice(0, 7) + ' ' + c.subject, c.sha))
@@ -270,6 +282,7 @@ async function detail(id) {
                 }
             }
             if (picker.options.length > 1) {
+                stylePicker(picker)
                 $('actions').append(picker)
             }
         }
@@ -350,6 +363,7 @@ async function load(history = false, focus = null) {
                 return
             }
             $('branch').replaceChildren(new Option('当前版本 · HEAD', 'HEAD'))
+            stylePicker($('branch'))
             $('page').textContent = '第 ' + (page + 1) + ' 页'
             $('prev').disabled = !page
             $('next').disabled = data.commits.length < 60
@@ -442,7 +456,8 @@ if (project.value) {
         }
         $('info').onclick = () => {
             for (const [key, source] of [['preferredBranch', 'branch']]) {
-                $(key).innerHTML = $(source).innerHTML
+                $(key).replaceChildren(...Array.from($(source).options, option => option.cloneNode(true)))
+                stylePicker($(key))
                 $(key).value = $(source).value
             }
             $('preferences').showModal()
@@ -476,7 +491,9 @@ function showIssue(issue) {
     const select = document.createElement('select')
     const states = {OPEN: '待确认', CONFIRMED: '已确认', FIXED: '已修复', IGNORED: '已忽略', FALSE_POSITIVE: '误报'}
     for (const key in states) select.add(new Option(states[key], key))
+    select.setAttribute('aria-label', '问题状态')
     select.value = issue.state
+    stylePicker(select)
     select.onchange = async () => {
         select.disabled = true
         try {
@@ -585,9 +602,28 @@ if (project.value) {
     }, true)
     const divider = $('splitter')
     const pane = $('treePane')
+    const sidebar = document.querySelector('main > aside')
+    const toggle = document.createElement('button')
+    toggle.id = 'sidebarToggle'
+    toggle.type = 'button'
+    toggle.title = '收起侧栏'
+    toggle.setAttribute('aria-label', toggle.title)
+    toggle.setAttribute('aria-expanded', 'true')
+    toggle.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <rect x="2.5" y="3.5" width="19" height="17" rx="3"/>
+        <path d="M9 4v16m8-11-3 3 3 3"/>
+      </svg>`
+    sidebar.prepend(toggle)
+    toggle.onclick = () => {
+        const collapsed = sidebar.classList.toggle('collapsed')
+        toggle.setAttribute('aria-expanded', String(!collapsed))
+        toggle.title = collapsed ? '展开侧栏' : '收起侧栏'
+        toggle.setAttribute('aria-label', toggle.title)
+        restoreWidth()
+    }
 
     function resizeTree(width) {
-        const max = Math.max(180, Math.min(720, window.innerWidth - 300 - 8 - 420))
+        const max = Math.max(180, Math.min(720, pane.parentElement.clientWidth - sidebar.offsetWidth - divider.offsetWidth - 420))
         const size = Math.round(Math.min(max, Math.max(180, width)))
         pane.style.width = size + 'px'
         divider.setAttribute('aria-valuemin', 180)

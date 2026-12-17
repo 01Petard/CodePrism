@@ -37,6 +37,7 @@ async function dashboard() {
             sizes.add(new Option(n + ' 条 / 页', n))
         }
         sizes.value = size
+        stylePicker(sizes)
         const prev = line('button', '上一页')
         const current = line('span', '')
         const next = line('button', '下一页')

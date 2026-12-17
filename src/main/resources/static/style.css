@@ -1,6 +1,6 @@
 /*
 [INPUT]: 工作台 HTML
-[OUTPUT]: 工作台首页、可拖拽的文件树分栏、双行号与增删标记
+[OUTPUT]: 全站选择器、工作台首页、可折叠侧栏、可拖拽的文件树分栏、双行号与增删标记
 [POS]: 控制台样式
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 */
@@ -84,15 +84,181 @@ i {
     margin: 0 6px
 }
 
+body {
+    --surface: #fff;
+    --hover: #f5f6fc;
+    --tint: #efeeff;
+}
+
+body.dark {
+    --menu-text: #e4e6f5;
+    --surface: #202333;
+    --hover: #292d42;
+    --tint: #34315c;
+}
+
+header button, #project, .panel input[type=search], #treeSearch, #search {
+    height: 38px;
+    border-radius: 9px;
+}
+
+header button, .primary {
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+:where(button, a, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+:is(input:not([type=checkbox]), select):focus, select:open {
+    outline: 2px solid transparent;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 15%, transparent);
+}
+
 #project {
-    max-width: 32vw;
-    border: 0;
-    font-weight: 600
+    width: clamp(330px, 24vw, 380px);
+    min-width: 0;
+    padding: 0 13px;
+    color: inherit;
+    background: var(--surface);
+    font-weight: 550;
+    text-overflow: ellipsis;
+}
+
+select:hover:not(:focus) {
+    background: var(--hover);
+    border-color: color-mix(in srgb, var(--blue) 40%, var(--line));
+}
+
+@supports (appearance: base-select) {
+    select, select::picker(select) {
+        appearance: base-select;
+    }
+
+    select {
+        display: inline-grid;
+        grid-template-columns: minmax(0, 1fr) 14px;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    #project, #branch, #preferredBranch {
+        grid-template-columns: 16px minmax(0, 1fr) 14px;
+    }
+
+    body select > button, body.dark select > button[type="button"] {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        height: auto;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #project::before {
+        content: "";
+        flex: none;
+        width: 7px;
+        height: 7px;
+        margin-bottom: 9px;
+        border-radius: 1.5px;
+        background: var(--blue);
+        box-shadow: 9px 0 var(--blue), 0 9px var(--blue), 9px 9px var(--blue);
+    }
+
+    select::picker-icon {
+        content: "";
+        flex: none;
+        width: 14px;
+        height: 14px;
+        background: currentColor;
+        clip-path: polygon(10% 35%, 18% 27%, 50% 59%, 82% 27%, 90% 35%, 50% 75%);
+        color: inherit;
+    }
+
+    select:open::picker-icon {
+        transform: rotate(180deg);
+    }
+
+    select::picker(select) {
+        margin-block: 6px;
+        padding: 5px;
+        max-height: min(360px, 45vh);
+        max-width: min(560px, 100vw - 24px);
+        min-width: min(164px, 90vw);
+        background: var(--surface);
+        color: var(--menu-text, #232835);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: 0 10px 32px #14174722;
+    }
+
+    #branch::before, #preferredBranch::before {
+        content: "";
+        width: 16px;
+        height: 16px;
+        background:
+            radial-gradient(circle at 3px 3px, var(--surface) 1px, var(--blue) 1px 2.5px, transparent 2.6px),
+            radial-gradient(circle at 13px 3px, var(--surface) 1px, var(--blue) 1px 2.5px, transparent 2.6px),
+            radial-gradient(circle at 3px 13px, var(--surface) 1px, var(--blue) 1px 2.5px, transparent 2.6px),
+            linear-gradient(var(--blue) 0 0) 2px 4px / 2px 8px no-repeat,
+            linear-gradient(var(--blue) 0 0) 12px 4px / 2px 5px no-repeat,
+            linear-gradient(var(--blue) 0 0) 3px 7px / 10px 2px no-repeat;
+    }
+
+    #branch, #preferredBranch {height: 38px; font-size: 13px}
+    #preferredBranch {width: 100%; margin-top: 6px}
+    .issue select {min-width: 118px; grid-template-columns: 8px 1fr 14px; height: 34px}
+    .issue select::before, .issue option::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        background: var(--state-color, #9299ab);
+        border-radius: 50%;
+    }
+    .issue :is(select:has(option[value="OPEN"]:checked),option[value="OPEN"]) {--state-color:#e6a120}
+    .issue :is(select:has(option[value="CONFIRMED"]:checked),option[value="CONFIRMED"]) {--state-color:#6375ed}
+    .issue :is(select:has(option[value="FIXED"]:checked),option[value="FIXED"]) {--state-color:#18ae80}
+    .issue :is(select:has(option[value="FALSE_POSITIVE"]:checked),option[value="FALSE_POSITIVE"]) {--state-color:#ad75d5}
+    .issue option[value="IGNORED"] {--state-color:#9299ab}
+    select option {
+        padding: 10px 12px;
+        border-radius: 7px;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    select option:checked {background: var(--tint); color: var(--blue)}
+    select option:not(:checked):is(:hover,:focus-visible) {background: var(--hover)}
+    select option::checkmark {order: 1; margin-left: auto}
+}
+
+@media (max-width: 860px) {
+    header {padding: 10px 14px; gap: 8px}
+    #project {width: auto; flex: 1 1 160px}
+    header .divider {display: none}
+}
+
+@media (max-width: 760px) {
+    #project {order: 1; flex-basis: 100%}
+    header button {padding: 6px 8px; font-size: 12px}
+    header strong {font-size: 17px; gap: 6px}
+    header i {width: 22px; height: 22px}
 }
 
 main {
     display: grid;
-    grid-template-columns:300px minmax(0, 1fr);
+    grid-template-columns:var(--sidebar-width, 300px) minmax(0, 1fr);
     height: calc(100dvh - 64px)
 }
 
@@ -101,7 +267,32 @@ aside, section {
     padding: 18px
 }
 
+main:has(> aside.collapsed) {
+    --sidebar-width: 44px;
+}
+
+aside.collapsed {
+    padding: 18px 5px;
+}
+
+#sidebarToggle {
+    float: right;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin-top: 7px;
+    color: inherit;
+}
+
+#sidebarToggle:hover { color: var(--blue) }
+#sidebarToggle[aria-expanded="false"] svg { transform: scaleX(-1) }
+aside nav { margin-right: 38px }
+aside.collapsed > :not(#sidebarToggle) { display: none }
+
 aside {
+    display: flow-root;
     background: #f8f9fc;
     border-right: 1px solid var(--line)
 }
@@ -159,7 +350,7 @@ small {
 }
 
 section {
-    padding: 28px 32px
+    padding: 8px
 }
 
 .bar, .toolbar {
@@ -347,9 +538,6 @@ footer {
         max-height: 32vh
     }
 
-    section {
-        padding: 14px
-    }
 
     #base {
         max-width: 60vw
@@ -644,6 +832,8 @@ body:has(#board:not([hidden])) #theme {
     margin: 22px 0
 }
 
+.panel .entry:hover {background: var(--hover); border-radius: 8px}
+.panel .entry {padding-inline: 8px}
 .metric, .panel {
     background: var(--panel);
     border: 1px solid var(--line);
@@ -708,9 +898,33 @@ body:has(#board:not([hidden])) #theme {
 }
 
 .projectGroup + .projectGroup {border-top:1px solid var(--line)}
-.historyToggle {font-size:13px; color:var(--blue); white-space:nowrap}
-.historyToggle::after {content:"⌄"; margin-left:8px; display:inline-block}
-.historyToggle[aria-expanded=true]::after {transform:rotate(180deg)}
+.historyToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--blue);
+    white-space: nowrap;
+}
+
+.historyToggle::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    clip-path: polygon(10% 35%, 18% 27%, 50% 59%, 82% 27%, 90% 35%, 50% 75%);
+}
+
+.historyToggle[aria-expanded=true]::after {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .historyToggle::after {
+        transition: transform 160ms ease;
+    }
+}
+
 .historyToggle[aria-expanded=true] {background:var(--soft); border-color:transparent}
 .projectHistory {margin:0 0 12px 48px; padding:0 16px; border-left:3px solid var(--blue); background:#8084b20a}
 .projectHistory .entry {padding:10px 0}
@@ -860,7 +1074,7 @@ body:has(#board:not([hidden])) #theme {
 
 @media (min-width: 960px) {
     main {
-        grid-template-columns:300px auto 8px minmax(0, 1fr)
+        grid-template-columns:var(--sidebar-width, 300px) auto 8px minmax(0, 1fr)
     }
 
     #files {
@@ -997,8 +1211,7 @@ body:has(#board:not([hidden])) #theme {
     }
 
     section {
-        min-width: 0;
-        padding: 24px
+        min-width: 0
     }
 
     #compare {

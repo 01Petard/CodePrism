@@ -1,0 +1,140 @@
+<!--
+[INPUT]: 项目、模型状态
+[OUTPUT]: 项目和问题双卡片首页、差异文件树、仓库与报告浏览入口
+[POS]: Thymeleaf 主页面
+[PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width,initial-scale=1" name="viewport">
+  <title>CodePrism · 代码评审</title>
+  <link href="/favicon.svg" rel="icon" type="image/svg+xml">
+  <link href="/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/report.css">
+  <script defer src="/report.js"></script>
+  <script defer src="/dashboard.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><a class="brand" href="/"><strong><i></i>CodePrism</strong></a><span class="divider" th:if="${!projects.isEmpty()}">/</span>
+  <select aria-label="当前项目" id="project" th:hidden="${projects.isEmpty()}">
+    <option value="">选择项目</option>
+    <option th:each="p : ${projects}" th:text="${p.name}" th:title="${p.path}" th:value="${p.id}"></option>
+  </select>
+  <button id="add" th:hidden="${projects.isEmpty()}">＋ 接入仓库</button>
+  <button id="overview">工作台</button>
+  <button id="theme">切换主题</button>
+</header>
+<main hidden th:if="${!projects.isEmpty()}">
+  <aside>
+    <nav>
+      <button class="active" id="changes">代码变更</button>
+      <button id="reports">评审历史</button>
+      <button id="issues">问题</button>
+    </nav>
+    <input id="search" placeholder="搜索作者、提交或问题">
+    <div id="refs">
+      <button id="info">项目</button>
+      <button id="fetch">同步远程</button>
+      <button id="branches">分支比较</button>
+    </div>
+    <select aria-label="选择分支" id="branch"></select>
+    <div id="pager">
+      <button id="prev">上一页</button>
+      <small id="page"></small>
+      <button id="next">下一页</button>
+    </div>
+    <div id="items"></div>
+  </aside>
+  <div aria-label="差异文件树" id="treePane" role="region">
+    <div class="bar"><b>变更文件 <span id="treeCount"></span></b>
+      <button id="foldTree">全部折叠</button>
+    </div>
+    <input aria-label="筛选变更文件" id="treeSearch" placeholder="筛选文件或路径" type="search">
+    <div id="tree"></div>
+  </div>
+  <div aria-controls="treePane" aria-label="调整文件树宽度" aria-orientation="vertical" id="splitter" role="separator" tabindex="0" title="拖动调整宽度，双击恢复默认"></div>
+  <section>
+    <div class="bar">
+      <div><h1 id="title">正在加载</h1><small id="meta"></small></div>
+      <button class="primary" disabled id="review">✦ 发起评审</button>
+    </div>
+    <div hidden id="alert" role="alert"></div>
+    <div class="toolbar"><label id="compare">比较基准 <select id="base"></select></label><select aria-label="跳转文件" id="files"></select>
+      <div class="diff-controls">
+        <b id="stats"></b>
+        <button id="layout" type="button">左右分栏</button>
+      </div>
+    </div>
+    <article hidden>
+      <div class="bar"><h2 id="state"></h2><a hidden id="download">导出 Markdown ↓</a></div>
+      <div id="actions"></div>
+      <div id="output"></div>
+      <div id="findings"></div>
+    </article>
+    <div id="diff"></div>
+  </section>
+</main>
+<dialog id="repo">
+  <form id="register"><h2>接入 Git 仓库</h2>
+    <label>本机绝对路径或远程 HTTPS / SSH 地址<input id="path" placeholder="/Users/you/project/example" required></label>
+    <p id="error" role="alert"></p>
+    <footer>
+      <button class="close" type="button">取消</button>
+      <button class="primary">接入仓库</button>
+    </footer>
+  </form>
+</dialog>
+<div hidden id="board">
+  <div class="bar"><h1>工作台</h1>
+    <button class="primary" id="first">＋ 导入项目</button>
+  </div>
+  <p hidden id="boardError" role="alert"></p>
+  <div id="metrics"></div>
+  <div class="panel">
+    <div class="bar">
+      <h2>最近评审的项目</h2>
+      <input aria-label="搜索项目" id="filterProjects" placeholder="搜索项目名称或描述" type="search">
+    </div>
+    <div id="recent"></div>
+  </div>
+  <div class="panel">
+    <div class="bar">
+      <h2>待处理问题 <small>高风险优先</small></h2>
+      <input aria-label="搜索待处理问题" id="filterIssues" placeholder="搜索问题、项目、文件或风险等级" type="search">
+    </div>
+    <div id="pendingIssues"></div>
+  </div>
+</div>
+<dialog id="remove"><h2>删除项目</h2>
+  <p>确认从工作台删除「<b id="removeName"></b>」？项目、评审记录和问题将隐藏，无法在界面恢复。重新导入会创建新项目。磁盘上的仓库和远程仓库均不受影响。</p>
+  <p id="removeError" role="alert"></p>
+  <footer>
+    <button class="close">取消</button>
+    <button class="danger" id="removeYes">删除项目</button>
+  </footer>
+</dialog>
+<dialog id="preferences"><h2>项目设置</h2>
+  <p id="identity"></p>
+  <label>项目名<input id="projectName"></label><label>描述<input id="description"></label>
+  <label>默认分支<select id="preferredBranch"></select></label>
+  <footer>
+    <button id="removeProject">删除项目</button>
+    <button class="close">取消</button>
+    <button class="primary" id="saveProject">保存</button>
+  </footer>
+</dialog>
+<dialog id="confirm"><h2>发起评审</h2>
+  <label><input id="deep" type="checkbox">深度评审</label>
+  <label><input id="guide" type="checkbox">附带仓库根目录 AGENTS.md（若存在）</label>
+  <p>深度评审会附送选中源码全文（合计最多 16000 字符）。确认后发送勾选的差异。请核对其中的敏感内容。</p>
+  <div id="selection"></div>
+  <footer>
+    <button class="close">取消</button>
+    <button class="primary" id="send">确认评审</button>
+  </footer>
+</dialog>
+</body>
+</html>

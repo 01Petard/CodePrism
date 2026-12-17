@@ -1,0 +1,53 @@
+/*
+[INPUT]: 报告、行内问题与 Markdown 预览。
+[OUTPUT]: 风险等级色、问题说明与修复建议的独立样式。
+[POS]: 复用工作台明暗主题和间距。
+[PROTOCOL]: Update this header on change, then check AGENTS.md
+*/
+.risk, .issue { --accent: #6583a8; --ink: #274469; --wash: #eaf2ff }
+:is(.risk,.issue).LOW, #board .badge.LOW { --accent: #eab600; --ink: #705400; --wash: #fff2a8 }
+:is(.risk,.issue).MEDIUM, #board .badge.MEDIUM { --accent: #f07816; --ink: #8b3600; --wash: #ffdfbe }
+:is(.risk,.issue):is(.HIGH,.CRITICAL), #board .badge:is(.HIGH,.CRITICAL) { --accent: #dc3545; --ink: #aa1526; --wash: #ffe0e4 }
+.risk, #board .badge:is(.LOW,.MEDIUM,.HIGH,.CRITICAL) {
+    display:inline-block; flex:none; padding:3px 9px; font:600 12px/1.5 system-ui;
+    border-radius:6px; color:var(--ink); background:var(--wash)
+}
+.issue {
+    margin:14px 0; padding:16px 18px; border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:10px; font:14px/1.65 system-ui; white-space:normal; overflow-wrap:anywhere;
+    background:color-mix(in srgb,var(--accent) 4%,white)
+}
+.dark .issue { background:color-mix(in srgb,var(--accent) 7%,#191c29) }
+.code .issue { position:sticky; left:10px; width:min(820px,calc(100cqw - 24px)); margin:12px }
+#diff > details > pre { container-type:inline-size }
+.issue-heading,.issue-link { display:flex; align-items:center; gap:10px }
+.issue-link { width:100%; text-align:left; border:0; padding:8px 4px; overflow-wrap:anywhere }
+.issue-link + .issue-link { border-top:1px solid var(--line); border-radius:0 }
+.issue .description,.issue .suggestion { margin:12px 0 }
+.issue .description b { color:inherit; font-size:13px }
+.issue .suggestion { background:#0eaa8610; border-radius:7px; padding:10px 14px }
+.issue .suggestion b { color:#08745e; font-size:13px }
+.dark .issue .suggestion b { color:#65dcc0 }
+.issue p { color:inherit; margin:4px 0 0; white-space:pre-wrap; font-size:14px }
+.issue select { font-size:13px; padding:5px 10px }
+.issue:focus-within { outline:2px solid var(--accent) }
+.report-block { padding-top:12px }
+.report-block details { margin:16px 0 0 }
+.coverage { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; line-height:1.8 }
+.markdown { line-height:1.8; overflow-wrap:anywhere; overflow:auto; max-width:100% }
+.markdown strong { display:inline; font:inherit; font-weight:700; letter-spacing:normal }
+.markdown p { color:inherit; font-size:14px; line-height:1.85; margin:9px 0 }
+.markdown h1 { font-size:20px; margin-bottom:12px }
+.markdown :is(h2,h3) { margin:16px 0 6px }
+.markdown :is(ul,ol) { padding-left:24px }
+.markdown code,.issue code { padding:2px 4px; border-radius:4px; background:#82869b20; font-size:.93em }
+.markdown pre { background:#82869b12; padding:14px; white-space:pre; overflow:auto }
+.markdown pre code { background:none }
+.markdown table { border-collapse:collapse }
+.markdown :is(td,th) { padding:6px 12px; border:1px solid var(--line) }
+.markdown blockquote { margin:12px 0; padding:2px 12px; border-left:3px solid var(--blue); background:#7065dd0c }
+.markdown a { color:var(--blue) }
+.preview-toggle { margin:10px 14px; font-size:13px }
+.document-preview { padding:0 18px 18px }
+#output { white-space:pre-wrap; overflow-wrap:anywhere }
+#output:has(.report-block) { white-space:normal }

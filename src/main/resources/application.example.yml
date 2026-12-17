@@ -1,0 +1,41 @@
+server:
+  address: 127.0.0.1
+  port: 8097
+spring:
+  threads.virtual.enabled: true
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:35432/codeprism
+    username: ${DATABASE_USERNAME:codeprism}
+    password: ${DATABASE_PASSWORD:password}
+mybatis-plus:
+  configuration:
+    arg-name-based-constructor-auto-mapping: true
+
+prism:
+  concurrency: 3
+  timeout: 120
+  chunk: 96000
+  workspace: .repositories
+  webhook-secret: ''
+  models:
+    - name: DeepSeek
+      url: https://api.deepseek.com
+      model: deepseek-flash
+      key: ${DEEPSEEK_APIKEY:password}
+      temperature: 0.1
+      tokens: 4096
+    - name: OpenAI
+      url: https://api.openai.com/v1
+      model: gpt-4.1-mini
+      key: ''
+      temperature: 0.1
+      tokens: 4096
+    - name: Ollama
+      url: http://127.0.0.1:11434/v1
+      model: qwen2.5-coder:7b
+      key: ollama
+      temperature: 0.1
+      tokens: 4096
+access:
+  admin-token: ''
+  readers: { }

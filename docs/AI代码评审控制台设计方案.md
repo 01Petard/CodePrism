@@ -299,7 +299,7 @@ flowchart LR
 ```text
 项目名称    订单管理系统
 项目标识    order-server
-仓库路径    /Users/hzx/project/order-server
+仓库路径    /Users/you/project/order-server
 默认分支    develop
 主要语言    Java
 项目描述    电商订单管理服务
